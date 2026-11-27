@@ -9,7 +9,11 @@ to explain at the demo.
 
 | Date | Who | Tool and model | What we asked | What we kept or changed | How we checked it |
 |---|---|---|---|---|---|
-| 2026-10-20 | (name) | GitHub Copilot, Auto | Explain pricing.py and the tests | Nothing changed | Read the code and ran pytest |
+| 2026-11-25 | Xhuliano Marku | Claude (Sonnet 5.5) | Help choosing a small app scope that fits the rubric, and independent reference values for the put payout tests | Kept: the question (baseline choice vs strike, payout and hedge). Two of the reference values were given wrong (swapped) and corrected later, see the Copilot Agent row | Reference values computed outside our code, then compared with the formula in pricing.py (pytest) |
+| 2026-11-25 | Xhuliano Marku | GitHub Copilot, Auto (Plan mode) | Plan the app and list assumptions and test limits | Changed: Copilot pointed out that strike = baseline with one shared sigma makes all three expected payouts equal, so we added a separate "assumed true expected winter HDD" input | Read the plan against RUBRIC.md; added a test with strike different from the mean |
+| 2026-11-27 | Xhuliano Marku | Claude (Sonnet 5.5) | Build data/philadelphia_winter_hdd.csv from the Penn State monthly HDD table for Philadelphia airport (32 winters, Nov-Mar) | Kept: the CSV as saved | Tests recompute the 30-year and 10-year means from the CSV rows. NOT yet compared against the Penn State site (to do) |
+| 2026-11-27 | Xhuliano Marku | GitHub Copilot, Auto (Agent mode) | Implement pricing.py and tests/test_pricing.py | Changed: two of our hard-coded reference values were wrong (swapped); Copilot flagged the conflict instead of changing them, and we corrected them | Ran pytest myself (30 passed); expected payout cross-checked against numerical integration |
+| 2026-11-27 | Xhuliano Marku | GitHub Copilot, Auto (Agent mode) | Build app.py; then add P&L standard deviations, a premium caption, a baseline name column, chart colors | Changed: after review, the average hedged P&L looked like a free gain because payouts exclude premium, so we added SD columns and a caption | Ran the app; unhedged SD = $4,000 x 415.1 = $1,660,430 matches the table; pytest 31 passed |
 
 ## 2. Critic review
 Run the critic agent in a **new chat session**, before each milestone and before the demo. Log every
