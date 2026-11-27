@@ -67,8 +67,8 @@ with st.sidebar:
 
 st.header("Observed data")
 st.caption(
-    "Source: Pennsylvania State Climatologist (Penn State), monthly heating degree "
-    "days for Philadelphia airport (KPHL). Retrieved 2026-11-25."
+    "Source: NOAA/NWS NOWData, Philadelphia Area (ThreadEx), heating degree days "
+    "with a 65 HDD base. Retrieved 2026-11-27."
 )
 first_winter, last_winter = winter_data[0].winter, winter_data[-1].winter
 data_cols = st.columns(3)

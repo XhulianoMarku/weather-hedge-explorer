@@ -21,7 +21,7 @@ MSF 8615 Derivatives, Villanova University · Team: [names]
 
 | File in `data/` | Source | Date and time saved | Terms of use: can it be public? |
 |---|---|---|---|
-| `penn_state_philadelphia_winter_hdd_2026-11-25.csv` | Penn State KPHL monthly HDD snapshot (Nov-Mar) | Retrieved 2026-11-25 | Not verified |
+| `nowdata_philadelphia_winter_hdd_2026-11-27.csv` | NOAA/NWS NOWData, Philadelphia Area (ThreadEx), HDD base 65 (Nov-Mar) | Retrieved 2026-11-27 | Not verified |
 
 - Save market data as dated files, for example `cboe_spx-options_2026-10-20.csv`, and show the date
   on screen.

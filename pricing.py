@@ -14,7 +14,7 @@ CONTRACT_MULTIPLIER = 20.0
 DATA_PATH = (
     Path(__file__).parent
     / "data"
-    / "penn_state_philadelphia_winter_hdd_2026-11-25.csv"
+    / "nowdata_philadelphia_winter_hdd_2026-11-27.csv"
 )
 
 

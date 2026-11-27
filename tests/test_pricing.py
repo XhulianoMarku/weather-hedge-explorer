@@ -21,7 +21,7 @@ from pricing import (
 DATA_PATH = (
     Path(__file__).parents[1]
     / "data"
-    / "penn_state_philadelphia_winter_hdd_2026-11-25.csv"
+    / "nowdata_philadelphia_winter_hdd_2026-11-27.csv"
 )
 
 
@@ -50,20 +50,54 @@ def _write_csv(path: Path, rows: list[str]) -> Path:
 
 
 def test_loads_supplied_philadelphia_snapshot():
-    # Source: user-supplied Penn State KPHL monthly HDD snapshot, retrieved 2026-11-25.
+    # Source: NOAA/NWS NOWData, Philadelphia Area (ThreadEx), HDD base 65,
+    # retrieved 2026-11-27.
     winter_data = load_winter_hdd_csv(DATA_PATH)
     assert len(winter_data) == 32
-    assert winter_data[0] == WinterHDD("1991-1992", 1991, 3760.0)
-    assert winter_data[-1] == WinterHDD("2022-2023", 2022, 2890.0)
+    assert winter_data[0] == WinterHDD("1991-1992", 1991, 3717.0)
+    assert winter_data[-1] == WinterHDD("2022-2023", 2022, 3153.0)
 
 
 def test_baselines_match_independent_hand_calculations():
-    # Source: user-supplied Penn State snapshot; latest 30 and 10 CSV row totals
-    # were summed independently of calculate_baselines.
+    # Source: NOAA/NWS NOWData, Philadelphia Area (ThreadEx), HDD base 65,
+    # retrieved 2026-11-27; latest 30 and 10 CSV totals summed independently.
     winter_data = load_winter_hdd_csv(DATA_PATH)
     baselines = calculate_baselines(winter_data)
-    assert baselines["mean_30_year"] == pytest.approx(3604.83, abs=0.01)
-    assert baselines["mean_10_year"] == pytest.approx(3307.9, abs=0.01)
+    assert baselines["mean_30_year"] == pytest.approx(110518 / 30, abs=0.01)
+    assert baselines["mean_10_year"] == pytest.approx(35820 / 10, abs=0.01)
+
+
+def test_2005_2006_winter_matches_nowdata_monthly_hand_sum():
+    # Source: NOAA/NWS NOWData, Philadelphia Area (ThreadEx), HDD base 65,
+    # retrieved 2026-11-27; monthly Nov-Mar values from the NOWData monthly table.
+    winter = next(
+        row for row in load_winter_hdd_csv(DATA_PATH) if row.season_start_year == 2005
+    )
+    monthly_hdd = (463, 941, 743, 816, 628)
+    assert sum(monthly_hdd) == 3591
+    assert winter.hdd == sum(monthly_hdd)
+
+
+def test_2015_2016_winter_matches_nowdata_monthly_hand_sum():
+    # Source: NOAA/NWS NOWData, Philadelphia Area (ThreadEx), HDD base 65,
+    # retrieved 2026-11-27; monthly Nov-Mar values from the NOWData monthly table.
+    winter = next(
+        row for row in load_winter_hdd_csv(DATA_PATH) if row.season_start_year == 2015
+    )
+    monthly_hdd = (353, 421, 947, 758, 432)
+    assert sum(monthly_hdd) == 2911
+    assert winter.hdd == sum(monthly_hdd)
+
+
+def test_2021_2022_winter_matches_nowdata_monthly_hand_sum():
+    # Source: NOAA/NWS NOWData, Philadelphia Area (ThreadEx), HDD base 65,
+    # retrieved 2026-11-27; monthly Nov-Mar values from the NOWData monthly table.
+    winter = next(
+        row for row in load_winter_hdd_csv(DATA_PATH) if row.season_start_year == 2021
+    )
+    monthly_hdd = (541, 605, 1004, 697, 527)
+    assert sum(monthly_hdd) == 3374
+    assert winter.hdd == sum(monthly_hdd)
 
 
 def test_detrended_baseline_matches_standard_library_regression():
