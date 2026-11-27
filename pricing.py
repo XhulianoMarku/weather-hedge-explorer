@@ -11,7 +11,11 @@ from typing import Sequence
 
 
 CONTRACT_MULTIPLIER = 20.0
-DATA_PATH = Path(__file__).parent / "data" / "philadelphia_winter_hdd.csv"
+DATA_PATH = (
+    Path(__file__).parent
+    / "data"
+    / "penn_state_philadelphia_winter_hdd_2026-11-25.csv"
+)
 
 
 @dataclass(frozen=True)

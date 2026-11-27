@@ -18,7 +18,11 @@ from pricing import (
 )
 
 
-DATA_PATH = Path(__file__).parents[1] / "data" / "philadelphia_winter_hdd.csv"
+DATA_PATH = (
+    Path(__file__).parents[1]
+    / "data"
+    / "penn_state_philadelphia_winter_hdd_2026-11-25.csv"
+)
 
 
 def _integrated_put_payout(strike: float, mean: float, sigma: float) -> float:
@@ -72,7 +76,10 @@ def test_detrended_baseline_matches_standard_library_regression():
 
 
 def test_cme_hdd_put_payout_example():
-    # Source: CME Group Philadelphia HDD futures contract description, as supplied by user:
+    # CME weather fact card example: 310 HDD shortfall.
+    # https://www.cmegroup.com/trading/weather/files/weather-fact-card.pdf
+    # CME contract specs: $20 per index point.
+    # https://www.cmegroup.com/markets/weather/temperature/us-monthly-weather-heating.contractSpecs.html
     # 310 HDD shortfall x $20 per HDD per contract = $6,200.
     assert hdd_put_payoff_per_contract(4600, 4290) == pytest.approx(6200, abs=0.01)
 
@@ -96,7 +103,8 @@ def test_expected_payout_matches_numerical_integration_when_strike_differs_from_
     ],
 )
 def test_expected_payout_matches_user_supplied_references(strike, mean, expected):
-    # Source: user-provided independently computed reference values, sigma = 300 HDD points.
+    # These references were computed separately using standard normal formulas, not pricing.py.
+    # Sigma = 300 HDD points.
     assert expected_hdd_put_payout_per_contract(strike, mean, 300) == pytest.approx(
         expected, abs=1
     )
