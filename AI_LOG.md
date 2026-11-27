@@ -22,7 +22,16 @@ second agent's opinion is not proof.
 
 | Date | Commit reviewed | Finding | Severity (high/med/low) | What we did | Test added |
 |---|---|---|---|---|---|
-| | | | | | |
+| 2026-11-27 | efb7945 | README is still a template (placeholders) | high | Will fix: teammates fill 3 sections, rest drafted by us | Not applicable (documentation) |
+| 2026-11-27 | efb7945 | README Tests section still describes Black-Scholes | high | Will fix with the README rewrite | Not applicable |
+| 2026-11-27 | efb7945 | CSV not checked against the Penn State source | high | Will fix: compare 3 winters by hand against the source and record it | Existing tests recompute baselines from CSV rows |
+| 2026-11-27 | efb7945 | CSV filename does not follow the repo convention | med | Will fix: rename with source and date, update references | Existing tests keep passing |
+| 2026-11-27 | efb7945 | Assumptions not documented in the README | med | Will fix with the README | Not applicable |
+| 2026-11-27 | efb7945 | Test reference values have no cited source | med | Will fix: add CME sources for the 310 HDD example and $20 multiplier, and note how the other values were computed | Comments only |
+| 2026-11-27 | efb7945 | No test of the Streamlit page wiring | med | Not fixing now: pricing logic is tested; the page was checked by running it and reconciling the numbers by hand | None |
+| 2026-11-27 | efb7945 | Critic and examiner sections empty | high | Fixed by logging this review | Not applicable |
+| 2026-11-27 | efb7945 | Team usernames and own-commit links missing | med | Pending: each teammate's commit | Not applicable |
+| 2026-11-27 | efb7945 | PLAN.md is a placeholder | low | Will fix: short summary of goal and decisions | Not applicable |
 
 ## 3. Examiner practice
 Before the demo, run the examiner agent with `RUBRIC.md` and paste its report here. Practice scores
