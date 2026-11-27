@@ -1,32 +1,192 @@
-"""Pricing formulas for the app.
+"""HDD option and hedge calculations.
 
-Keep this file free of Streamlit code so every function can be tested with pytest.
-Units: S and K in index points or dollars, r and sigma as decimals per year
-(0.05, not 5), T in years.
+HDD values and volatility are in seasonal HDD points. Profit is in dollars per
+HDD, and the default contract multiplier is $20 per HDD per contract.
 """
-from math import erf, exp, log, sqrt
+import csv
+from dataclasses import dataclass
+from math import erf, exp, isfinite, pi, sqrt
+from pathlib import Path
+from typing import Sequence
 
 
-def norm_cdf(x: float) -> float:
-    """Standard normal cumulative distribution function N(x)."""
-    return 0.5 * (1.0 + erf(x / sqrt(2.0)))
+CONTRACT_MULTIPLIER = 20.0
+DATA_PATH = Path(__file__).parent / "data" / "philadelphia_winter_hdd.csv"
 
 
-def bs_d1_d2(S: float, K: float, r: float, sigma: float, T: float) -> tuple[float, float]:
-    """Black-Scholes-Merton d1 and d2 (no dividends)."""
-    if S <= 0 or K <= 0 or sigma <= 0 or T <= 0:
-        raise ValueError("S, K, sigma and T must be positive")
-    d1 = (log(S / K) + (r + 0.5 * sigma**2) * T) / (sigma * sqrt(T))
-    return d1, d1 - sigma * sqrt(T)
+@dataclass(frozen=True)
+class WinterHDD:
+    """Observed November-March HDD total for one winter season."""
+
+    winter: str
+    season_start_year: int
+    hdd: float
 
 
-def bs_call(S: float, K: float, r: float, sigma: float, T: float) -> float:
-    """European call price under Black-Scholes-Merton (no dividends)."""
-    d1, d2 = bs_d1_d2(S, K, r, sigma, T)
-    return S * norm_cdf(d1) - K * exp(-r * T) * norm_cdf(d2)
+@dataclass(frozen=True)
+class WinterPnL:
+    """Unhedged and hedged dollar P&L for one winter."""
+
+    unhedged: float
+    put_payout: float
+    hedged: float
 
 
-def bs_put(S: float, K: float, r: float, sigma: float, T: float) -> float:
-    """European put price under Black-Scholes-Merton (no dividends)."""
-    d1, d2 = bs_d1_d2(S, K, r, sigma, T)
-    return K * exp(-r * T) * norm_cdf(-d2) - S * norm_cdf(-d1)
+def _require_finite(name: str, value: float) -> None:
+    if not isfinite(value):
+        raise ValueError(f"{name} must be finite")
+
+
+def _require_nonnegative(name: str, value: float) -> None:
+    _require_finite(name, value)
+    if value < 0:
+        raise ValueError(f"{name} must be nonnegative")
+
+
+def _validate_winter_series(winter_data: Sequence[WinterHDD]) -> None:
+    if not winter_data:
+        raise ValueError("winter data must not be empty")
+    previous_year = None
+    for row in winter_data:
+        _require_nonnegative("HDD total", row.hdd)
+        if previous_year is not None and row.season_start_year != previous_year + 1:
+            raise ValueError("winter data must be ordered with no duplicate or missing seasons")
+        if row.winter != f"{row.season_start_year}-{row.season_start_year + 1}":
+            raise ValueError("winter label must match season_start_year")
+        previous_year = row.season_start_year
+
+
+def load_winter_hdd_csv(path: str | Path = DATA_PATH) -> list[WinterHDD]:
+    """Load and validate complete November-March HDD totals from a CSV file."""
+    required_columns = {"winter", "season_start_year", "winter_hdd_nov_mar"}
+    winter_data = []
+
+    with Path(path).open(newline="", encoding="utf-8") as csv_file:
+        reader = csv.DictReader(csv_file)
+        if reader.fieldnames is None or not required_columns.issubset(reader.fieldnames):
+            raise ValueError(f"CSV must contain columns: {', '.join(sorted(required_columns))}")
+
+        for line_number, row in enumerate(reader, start=2):
+            try:
+                winter = row["winter"].strip()
+                season_start_year = int(row["season_start_year"])
+                hdd = float(row["winter_hdd_nov_mar"])
+            except (AttributeError, TypeError, ValueError) as error:
+                raise ValueError(f"invalid or missing value on CSV line {line_number}") from error
+            winter_data.append(WinterHDD(winter, season_start_year, hdd))
+
+    _validate_winter_series(winter_data)
+    return winter_data
+
+
+def calculate_baselines(winter_data: Sequence[WinterHDD]) -> dict[str, float]:
+    """Return latest 30-year mean, 10-year mean, and detrended 30-year HDD baselines."""
+    _validate_winter_series(winter_data)
+    if len(winter_data) < 30:
+        raise ValueError("at least 30 complete winters are required")
+
+    recent_30 = winter_data[-30:]
+    recent_10 = winter_data[-10:]
+    mean_30 = sum(row.hdd for row in recent_30) / 30
+    mean_10 = sum(row.hdd for row in recent_10) / 10
+
+    # Fit HDD = intercept + slope * season index, then evaluate at the last season.
+    values = [row.hdd for row in recent_30]
+    x_mean = (len(values) - 1) / 2
+    y_mean = mean_30
+    slope = sum(
+        (index - x_mean) * (value - y_mean)
+        for index, value in enumerate(values)
+    ) / sum((index - x_mean) ** 2 for index in range(len(values)))
+    detrended_30 = y_mean + slope * (len(values) - 1 - x_mean)
+
+    return {
+        "mean_30_year": mean_30,
+        "mean_10_year": mean_10,
+        "detrended_30_year": detrended_30,
+    }
+
+
+def _validate_contract_multiplier(contract_multiplier: float) -> None:
+    _require_finite("contract multiplier", contract_multiplier)
+    if contract_multiplier <= 0:
+        raise ValueError("contract multiplier must be positive")
+
+
+def hdd_put_payoff_per_contract(
+    strike_hdd: float,
+    observed_hdd: float,
+    contract_multiplier: float = CONTRACT_MULTIPLIER,
+) -> float:
+    """Return expiry payout in dollars for a long HDD put on one contract."""
+    _require_nonnegative("strike HDD", strike_hdd)
+    _require_nonnegative("observed HDD", observed_hdd)
+    _validate_contract_multiplier(contract_multiplier)
+    return contract_multiplier * max(strike_hdd - observed_hdd, 0.0)
+
+
+def expected_hdd_put_payout_per_contract(
+    strike_hdd: float,
+    expected_hdd: float,
+    sigma_hdd: float,
+    contract_multiplier: float = CONTRACT_MULTIPLIER,
+) -> float:
+    """Return model expected expiry payout in dollars per contract.
+
+    Strike and expected HDD are seasonal HDD points; sigma is the standard
+    deviation of seasonal HDD points, not annualized percentage volatility.
+    """
+    _require_nonnegative("strike HDD", strike_hdd)
+    _require_nonnegative("expected HDD", expected_hdd)
+    _require_finite("sigma HDD", sigma_hdd)
+    if sigma_hdd <= 0:
+        raise ValueError("sigma HDD must be positive")
+    _validate_contract_multiplier(contract_multiplier)
+
+    d = (strike_hdd - expected_hdd) / sigma_hdd
+    normal_cdf = 0.5 * (1.0 + erf(d / sqrt(2.0)))
+    normal_pdf = exp(-0.5 * d * d) / sqrt(2.0 * pi)
+    expected_hdd_shortfall = (
+        (strike_hdd - expected_hdd) * normal_cdf + sigma_hdd * normal_pdf
+    )
+    return contract_multiplier * max(expected_hdd_shortfall, 0.0)
+
+
+def matched_contract_count(
+    exposure_per_hdd: float,
+    contract_multiplier: float = CONTRACT_MULTIPLIER,
+) -> float:
+    """Return contracts matching dollar profit exposure per seasonal HDD point."""
+    _require_nonnegative("exposure per HDD", exposure_per_hdd)
+    _validate_contract_multiplier(contract_multiplier)
+    return exposure_per_hdd / contract_multiplier
+
+
+def calculate_winter_pnl(
+    observed_hdd: float,
+    baseline_hdd: float,
+    profit_per_hdd: float,
+    contracts: int,
+    strike_hdd: float | None = None,
+    contract_multiplier: float = CONTRACT_MULTIPLIER,
+) -> WinterPnL:
+    """Return gross unhedged and long-put-hedged dollar P&L for one winter.
+
+    Business profit changes by profit_per_hdd dollars for each seasonal HDD
+    point above the baseline. The hedge excludes option premium and costs.
+    """
+    _require_nonnegative("observed HDD", observed_hdd)
+    _require_nonnegative("baseline HDD", baseline_hdd)
+    _require_finite("profit per HDD", profit_per_hdd)
+    if profit_per_hdd < 0:
+        raise ValueError("profit per HDD must be nonnegative")
+    if isinstance(contracts, bool) or not isinstance(contracts, int) or contracts < 0:
+        raise ValueError("contracts must be a nonnegative integer")
+    _validate_contract_multiplier(contract_multiplier)
+
+    effective_strike = baseline_hdd if strike_hdd is None else strike_hdd
+    payout = hdd_put_payoff_per_contract(
+        effective_strike, observed_hdd, contract_multiplier
+    ) * contracts
+    unhedged = profit_per_hdd * (observed_hdd - baseline_hdd)
+    return WinterPnL(unhedged=unhedged, put_payout=payout, hedged=unhedged + payout)
