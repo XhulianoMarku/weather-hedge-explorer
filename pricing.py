@@ -190,3 +190,26 @@ def calculate_winter_pnl(
     ) * contracts
     unhedged = profit_per_hdd * (observed_hdd - baseline_hdd)
     return WinterPnL(unhedged=unhedged, put_payout=payout, hedged=unhedged + payout)
+
+
+def pnl_standard_deviations(winter_pnls: Sequence[WinterPnL]) -> tuple[float, float]:
+    """Return sample standard deviations of unhedged and hedged dollar P&L."""
+    if len(winter_pnls) < 2:
+        raise ValueError("at least two winter P&L values are required")
+
+    unhedged_values = [pnl.unhedged for pnl in winter_pnls]
+    hedged_values = [pnl.hedged for pnl in winter_pnls]
+    for value in unhedged_values:
+        _require_finite("unhedged P&L", value)
+    for value in hedged_values:
+        _require_finite("hedged P&L", value)
+
+    def sample_standard_deviation(values: list[float]) -> float:
+        mean = sum(values) / len(values)
+        variance = sum((value - mean) ** 2 for value in values) / (len(values) - 1)
+        return sqrt(variance)
+
+    return (
+        sample_standard_deviation(unhedged_values),
+        sample_standard_deviation(hedged_values),
+    )

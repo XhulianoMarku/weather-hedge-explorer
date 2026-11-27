@@ -14,6 +14,7 @@ from pricing import (
     hdd_put_payoff_per_contract,
     load_winter_hdd_csv,
     matched_contract_count,
+    pnl_standard_deviations,
 )
 
 
@@ -142,6 +143,19 @@ def test_winter_pnl_includes_put_payoff_when_hdd_is_below_strike():
     assert pnl.unhedged == pytest.approx(-400000)
     assert pnl.put_payout == pytest.approx(400000)
     assert pnl.hedged == pytest.approx(0)
+
+
+def test_pnl_standard_deviations_match_three_winter_hand_calculation():
+    # Independent hand calculation: unhedged [-200, 0, 200] has sample SD 200;
+    # hedged [200, 0, 200] has sample SD sqrt(40,000 / 3), about 115.47.
+    winter_pnls = [
+        calculate_winter_pnl(80, 100, 10, 1),
+        calculate_winter_pnl(100, 100, 10, 1),
+        calculate_winter_pnl(120, 100, 10, 1),
+    ]
+    unhedged_sd, hedged_sd = pnl_standard_deviations(winter_pnls)
+    assert unhedged_sd == pytest.approx(200, abs=0.01)
+    assert hedged_sd == pytest.approx(115.47005, abs=0.01)
 
 
 def test_rejects_incomplete_duplicate_and_negative_hdd_rows(tmp_path):
