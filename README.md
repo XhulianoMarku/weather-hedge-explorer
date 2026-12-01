@@ -2,7 +2,7 @@
 
 MSF 8615 Derivatives, Villanova University · Team: Peter Weaver, Brooks Ellerman, Xhuliano Marku, Jack McClain
 
-**Live app:** https://weather-hedge-explorer-i22qshbhfg7e34fek6g6oq.streamlit.app)
+**Live app:** [Streamlit app](https://weather-hedge-explorer-i22qshbhfg7e34fek6g6oq.streamlit.app)
 
 ## The question
 For a Philadelphia heating-fuel business, how does the choice of baseline (30-year average, 10-year average, or 30-year trend) change the HDD put strike, the expected payout, and the historical hedged vs unhedged results?
@@ -16,10 +16,10 @@ Observed data: the winter heating degree day (HDD) totals, saved from NOAA/NWS N
 
 | File in `data/` | Source | Date and time saved | Terms of use: can it be public? |
 |---|---|---|---|
-| `nowdata_philadelphia_monthly_hdd_2026-11-27.pdf` | NOAA/NWS NOWData, Philadelphia Area (ThreadEx), monthly total HDD (base 65), as downloaded | Retrieved 2026-11-27 | Not verified. NOAA/NWS is a US government source; confirm before making the repository public |
-| `nowdata_philadelphia_winter_hdd_2026-11-27.csv` | Winter totals (Nov-Mar) summed from the monthly table above, 32 winters 1991-92 to 2022-23 | Built 2026-11-27 | Same as above |
+| `nowdata_philadelphia_monthly_hdd_2026-11-27.pdf` | [NOAA/NWS NOWData](https://nowdata.rcc-acis.org/phi/), Philadelphia Area (ThreadEx), monthly total HDD (base 65), as downloaded | Retrieved 2026-11-27 | Not verified. NOAA/NWS is a US government source; confirm before making the repository public |
+| `nowdata_philadelphia_winter_hdd_2026-11-27.csv` | [NOAA/NWS NOWData](https://nowdata.rcc-acis.org/phi/); winter totals (Nov-Mar) summed from the monthly table above, 32 winters 1991-92 to 2022-23 | Built 2026-11-27 | Same as above |
 
-The 2005-06 winter total (3,591) also matches the Penn State State Climatologist monthly table.
+The 2005-06 winter total (3,591) also matches the [Penn State State Climatologist monthly table](https://climate.met.psu.edu/data/state/degreeday.php).
 
 ## Method
 **Heating degree days (HDD).** One HDD is one degree that a day's average temperature falls below 65°F (never below zero). A winter total is the sum from November through March.

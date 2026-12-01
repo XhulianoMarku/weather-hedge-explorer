@@ -15,6 +15,7 @@ to explain at the demo.
 | 2026-11-27 | Xhuliano Marku | GitHub Copilot, Auto (Agent mode) | Implement pricing.py and tests/test_pricing.py | Changed: two of our hard-coded reference values were wrong (swapped); Copilot flagged the conflict instead of changing them, and we corrected them | Ran pytest myself (30 passed); expected payout cross-checked against numerical integration |
 | 2026-11-27 | Xhuliano Marku | GitHub Copilot, Auto (Agent mode) | Build app.py; then add P&L standard deviations, a premium caption, a baseline name column, chart colors | Changed: after review, the average hedged P&L looked like a free gain because payouts exclude premium, so we added SD columns and a caption | Ran the app; unhedged SD = $4,000 x 415.1 = $1,660,430 matches the table; pytest 31 passed |
 | 2026-11-27 | Xhuliano Marku | Claude Sonnet 5.5 + Copilot (Agent) | Spot-check the winter HDD CSV against the Penn State site, find the real source, and rebuild the data | The earlier CSV (written by Claude, no source URL) had 31 of 32 winters wrong, so it was deleted. Replaced with NOAA/NWS NOWData totals for Nov-Mar (Philadelphia Area), raw PDF kept in data/. Means, sigma and tests were recomputed | 2005-06 hand sum (3,591) matched both Penn State and NOWData. Three hand-sum tests added. I recomputed mean, sigma and the detrended baseline separately and they matched Copilot. 34 pytest passed |
+| 2026-12-01 | Xhuliano Marku | GitHub Copilot, Auto (Agent mode) | Fix the critic's data findings: rename the PDF (doubled .pdf extension), add direct source links, fix the live-app link in the README | Kept all changes; no formulas or numbers touched | Confirmed no references to the old file name remain; git diff --check clean; 34 pytest passed |
 
 ## 2. Critic review
 Run the critic agent in a **new chat session**, before each milestone and before the demo. Log every
@@ -23,16 +24,16 @@ second agent's opinion is not proof.
 
 | Date | Commit reviewed | Finding | Severity (high/med/low) | What we did | Test added |
 |---|---|---|---|---|---|
-| 2026-11-27 | efb7945 | README is still a template (placeholders) | high | Will fix: teammates fill 3 sections, rest drafted by us | Not applicable (documentation) |
-| 2026-11-27 | efb7945 | README Tests section still describes Black-Scholes | high | Will fix with the README rewrite | Not applicable |
-| 2026-11-27 | efb7945 | CSV not checked against the Penn State source | high | Will fix: compare 3 winters by hand against the source and record it | Existing tests recompute baselines from CSV rows |
-| 2026-11-27 | efb7945 | CSV filename does not follow the repo convention | med | Will fix: rename with source and date, update references | Existing tests keep passing |
-| 2026-11-27 | efb7945 | Assumptions not documented in the README | med | Will fix with the README | Not applicable |
-| 2026-11-27 | efb7945 | Test reference values have no cited source | med | Will fix: add CME sources for the 310 HDD example and $20 multiplier, and note how the other values were computed | Comments only |
+| 2026-11-27 | efb7945 | README is still a template (placeholders) | high | Fixed: teammates filled 3 sections under their own accounts (895d66a, 6341793, 5708fc1); the rest was completed in the "Complete README" commit | Not applicable (documentation) |
+| 2026-11-27 | efb7945 | README Tests section still describes Black-Scholes | high | Fixed in the "Complete README" commit: Tests section now describes the real tests | Not applicable |
+| 2026-11-27 | efb7945 | CSV not checked against the Penn State source | high | Fixed: the spot check found a mismatch (2005-06: CSV 3,621 vs source 3,591); the whole CSV was rebuilt from NOAA NOWData (c6aa6f7) | Three hand-sum tests against the NOWData monthly table |
+| 2026-11-27 | efb7945 | CSV filename does not follow the repo convention | med | Fixed: renamed with source and date (7e377d4); the replacement file also follows the convention | Existing tests keep passing |
+| 2026-11-27 | efb7945 | Assumptions not documented in the README | med | Fixed: Assumptions section added by Brooks Ellerman (6341793) | Not applicable |
+| 2026-11-27 | efb7945 | Test reference values have no cited source | med | Fixed: CME sources added for the 310 HDD example and the $20 multiplier, and a note on how the other values were computed (7e377d4) | Comments only |
 | 2026-11-27 | efb7945 | No test of the Streamlit page wiring | med | Not fixing now: pricing logic is tested; the page was checked by running it and reconciling the numbers by hand | None |
 | 2026-11-27 | efb7945 | Critic and examiner sections empty | high | Fixed by logging this review | Not applicable |
-| 2026-11-27 | efb7945 | Team usernames and own-commit links missing | med | Pending: each teammate's commit | Not applicable |
-| 2026-11-27 | efb7945 | PLAN.md is a placeholder | low | Will fix: short summary of goal and decisions | Not applicable |
+| 2026-11-27 | efb7945 | Team usernames and own-commit links missing | med | Fixed: all three teammates committed under their own accounts; usernames and links are in section 3 | Not applicable |
+| 2026-11-27 | efb7945 | PLAN.md is a placeholder | low | Fixed: short summary of goal and decisions (7e377d4) | Not applicable |
 
 ## 3. Examiner practice
 Before the demo, run the examiner agent with `RUBRIC.md` and paste its report here. Practice scores
