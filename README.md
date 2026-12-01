@@ -10,11 +10,11 @@ MSF 8615 Derivatives, Villanova University · Team: [names]
 > Then replace every [bracketed] placeholder below and delete this note.
 
 ## The question
-[One or two sentences: what decision, calculation, or risk does the app help a user understand?]
+Starter: The question: For a Philadelphia heating-fuel business, how does the choice of baseline (30-year average, 10-year average, or 30-year trend) change the HDD put strike, the expected payout, and the historical hedged vs unhedged results?
 
 ## Inputs and outputs
-- **Inputs:** [what the user enters or uploads]
-- **Outputs:** [numbers, charts, and what they mean]
+- **Inputs:** Inputs are in the sidebar: profit per HDD, sigma, expected winter HDD (mu), number of contracts, plus a baseline dropdown
+- **Outputs:** Outputs are a table showing, for each baseline, the strike, expected payout per contract, average results, and how much results swing (standard deviation) with and without the hedge, plus a chart of winter-by-winter profit and loss.
 
 ## Data
 [Where each file in `data/` comes from, when it was saved, and what is observed versus assumed.]
