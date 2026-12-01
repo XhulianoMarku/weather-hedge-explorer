@@ -39,7 +39,7 @@ Before the demo, run the examiner agent with `RUBRIC.md` and paste its report he
 do not determine grades.
 
 - Date and commit reviewed:
-- Team members (3-5), GitHub usernames, and own-commit links:
+- Team members (3-5), GitHub usernames, and own-commit links: Xhuliano Marku (XhulianoMarku), Peter Weaver (Pweaver25), Brooks Ellerman (bellerma), Jack McClain (JackMcClain07). Links are in the student table below.
 - Evidence inspected and evidence it could not see:
 
 | Criterion | Level | Maximum | Awarded | Evidence and next step |
@@ -53,7 +53,10 @@ do not determine grades.
 
 | Student | GitHub username | Own-account commit link | Criterion 7 (5 or 0) |
 |---|---|---|---|
-| | | | |
+| Xhuliano Marku | XhulianoMarku | https://github.com/XhulianoMarku/weather-hedge-explorer/commit/c6aa6f7 | 5 |
+| Peter Weaver | Pweaver25 | https://github.com/XhulianoMarku/weather-hedge-explorer/commit/895d66a | 5 |
+| Brooks Ellerman | bellerma | https://github.com/XhulianoMarku/weather-hedge-explorer/commit/6341793 | 5 |
+| Jack McClain | JackMcClain07 | https://github.com/XhulianoMarku/weather-hedge-explorer/commit/5708fc1 | 5 |
 
 Use the level conversion in `RUBRIC.md`. Mark evidence the examiner could not see "not assessed",
 and report a complete total only when every criterion is assessed.
