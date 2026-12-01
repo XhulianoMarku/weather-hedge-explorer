@@ -50,7 +50,7 @@ New to Streamlit? [`docs/streamlit.md`](docs/streamlit.md) explains how an app w
 reruns from top to bottom on every click), with caching, layout and deployment.
 
 ## Limitations
-[What the app cannot tell you. Which inputs are scenarios rather than observed prices?]
+Starter: The results don't include the price of the put (the premium) or trading costs, so the app can't say whether the hedge is profitable, only that it makes results less jumpy. Profit per HDD ($4,000) is a made-up scenario number, and the app assumes profit moves in a straight line with the weather. Expected payouts assume winter HDD follows a bell curve. The app only tests 32 past winters (1991-92 to 2022-23) at one weather station, so it is not a forecast, and it ignores basis risk (the contract's weather station may not match where the business sells).
 
 ## AI use
 [Short summary. Details in `AI_LOG.md`.]
