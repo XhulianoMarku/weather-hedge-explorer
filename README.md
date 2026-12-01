@@ -49,6 +49,9 @@ streamlit run app.py
 New to Streamlit? [`docs/streamlit.md`](docs/streamlit.md) explains how an app works (the script
 reruns from top to bottom on every click), with caching, layout and deployment.
 
+## Assumptions
+Starter: A winter is November through March, measured in heating degree days (65F minus the day's average temperature, never below zero). Each HDD is assumed to be worth $4,000 of profit to the business. Winter HDD is assumed to vary with a standard deviation (sigma) of 378, taken from the 32 observed winters, and the true expected winter is set to 3,501 HDD (the trend-adjusted baseline). Each put contract pays $20 per HDD below the strike (the CME HDD contract size), so 200 contracts match the $4,000 exposure. The strike is set from one of three baselines: 30-year average (3,684), 10-year average (3,582), or 30-year trend (3,501).
+
 ## Limitations
 Starter: The results don't include the price of the put (the premium) or trading costs, so the app can't say whether the hedge is profitable, only that it makes results less jumpy. Profit per HDD ($4,000) is a made-up scenario number, and the app assumes profit moves in a straight line with the weather. Expected payouts assume winter HDD follows a bell curve. The app only tests 32 past winters (1991-92 to 2022-23) at one weather station, so it is not a forecast, and it ignores basis risk (the contract's weather station may not match where the business sells).
 
