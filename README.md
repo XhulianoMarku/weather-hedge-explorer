@@ -16,7 +16,7 @@ Observed data: the winter heating degree day (HDD) totals, saved from NOAA/NWS N
 
 | File in `data/` | Source | Date and time saved | Terms of use: can it be public? |
 |---|---|---|---|
-| `nowdata_philadelphia_monthly_hdd_2026-11-27.pdf` | [NOAA/NWS NOWData](https://nowdata.rcc-acis.org/phi/), Philadelphia Area (ThreadEx), monthly total HDD (base 65), as downloaded | Retrieved 2026-11-27 | Not verified. NOAA/NWS is a US government source; confirm before making the repository public |
+| `nowdata_philadelphia_monthly_hdd_2026-11-27.pdf` | [NOAA/NWS NOWData](https://nowdata.rcc-acis.org/phi/), Philadelphia Area (ThreadEx), monthly total HDD (base 65), as downloaded | Retrieved 2026-11-27 | Yes. NWS states that information on its web pages is in the public domain unless noted otherwise and may be used for any lawful purpose if not claimed as your own ([NWS disclaimer](https://www.weather.gov/disclaimer)). NOWData is an NWS product; we found no separate license for it. We cite the source and did not alter the values |
 | `nowdata_philadelphia_winter_hdd_2026-11-27.csv` | [NOAA/NWS NOWData](https://nowdata.rcc-acis.org/phi/); winter totals (Nov-Mar) summed from the monthly table above, 32 winters 1991-92 to 2022-23 | Built 2026-11-27 | Same as above |
 
 The 2005-06 winter total (3,591) also matches the [Penn State State Climatologist monthly table](https://climate.met.psu.edu/data/state/degreeday.php).
