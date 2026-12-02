@@ -17,7 +17,10 @@ to explain at the demo.
 | 2026-11-27 | Xhuliano Marku | Claude Sonnet 5.5 + Copilot (Agent) | Spot-check the winter HDD CSV against the Penn State site, find the real source, and rebuild the data | The earlier CSV (written by Claude, no source URL) had 31 of 32 winters wrong, so it was deleted. Replaced with NOAA/NWS NOWData totals for Nov-Mar (Philadelphia Area), raw PDF kept in data/. Means, sigma and tests were recomputed | 2005-06 hand sum (3,591) matched both Penn State and NOWData. Three hand-sum tests added. I recomputed mean, sigma and the detrended baseline separately and they matched Copilot. 34 pytest passed |
 | 2026-12-01 | Xhuliano Marku | Claude Sonnet 5.5 | Draft the README and starter text for the teammates' README sections | Kept the structure and most of the text. Teammate sections started from Claude's starters, so their wording is close to the originals; the "Starter:" labels were removed | Read the README against the app and code; numbers match the app table; each teammate must be able to explain their own paragraph |
 | 2026-12-01 | Xhuliano Marku | GitHub Copilot, Auto (Agent mode) | Fix the critic's data findings: rename the PDF (doubled .pdf extension), add direct source links, fix the live-app link in the README | Kept all changes; no formulas or numbers touched | Confirmed no references to the old file name remain; git diff --check clean; 34 pytest passed |
-| 2026-12-02 | Xhuliano Marku | GitHub Copilot, Auto (examiner agent) | Review commit 29ddc36 against RUBRIC.md and produce a practice report with evidence, evidence gaps, levels, maximum points, and awarded points | Kept the examiner's levels and its "not assessed" for the demo; no repository files changed. The report is pasted in section 3 | Examiner ran pytest (34 passed), started the app locally (HTTP 200) and checked the four own-account commits. I checked the public app myself in a private window (loads with no login) |
+| 2026-12-01 | Xhuliano Marku | GitHub Copilot, Auto (built-in Agent mode, not the custom examiner agent) | Review the repo against RUBRIC.md and give a practice report (examiner run A, commit 29ddc36) | Kept the report; no repository files changed. Later found that the custom examiner agent had not been selected, so we re-ran it (run B) | Examiner ran pytest (34 passed), started the app locally (HTTP 200) and checked the four own-account commits with git. I checked the public app in a private window (loads without login) |
+| 2026-12-02 | Xhuliano Marku | Claude Sonnet 5.5 | Look up the NWS terms of use for the data and draft the README wording | Kept: NWS says its web information is public domain unless noted otherwise and may be used for any lawful purpose if not claimed as our own; README data table updated (we found no separate license for NOWData) | Read the NWS disclaimer through a web search; committed as "Document NOAA data terms of use" |
+| 2026-12-02 | Xhuliano Marku | GitHub Copilot, examiner agent | Review the repo against RUBRIC.md and ask practice questions (examiner run B) | Kept the report; no repository files changed | See section 3. The examiner could not run commands in this session, so it marked several items not assessed |
+| 2026-12-02 | Xhuliano Marku | Claude Sonnet 5.5 | Draft answers to the examiner's five practice questions | The answers were drafted by Claude and pasted into the examiner chat by Xhuliano. They are NOT the teammates' own answers, even though the examiner credited them by name. Each teammate still has to practice answering their own question in their own words before the demo | Checked the figures against the app (e.g. $5,195 vs $3,018 per contract) and the tests (the $4,907 and $2,394 references) |
 
 ## 2. Critic review
 Run the critic agent in a **new chat session**, before each milestone and before the demo. Log every
@@ -40,28 +43,35 @@ second agent's opinion is not proof.
 | 2026-12-01 | f4be112 | Data sources had no direct links in the README | med | Fixed: NOWData and Penn State source URLs added to the README | Not applicable |
 | 2026-12-01 | f4be112 | Live-app link in the README had a stray ")" | low | Fixed in the same commit as the source links | Not applicable |
 | 2026-12-01 | f4be112 | No test of the Streamlit page wiring (repeat finding) | med | Not fixing now: same reason as above; pricing logic is tested and the page was reconciled by hand | None |
-| 2026-12-01 | f4be112 | Data terms of use not verified | low | Not fixing: README states "Not verified" | Not applicable |
+| 2026-12-01 | f4be112 | Data terms of use not verified | low | Fixed on 2026-12-02: checked the NWS disclaimer (public domain, lawful use if not claimed as our own) and updated the README data table | Not applicable |
 
 ## 3. Examiner practice
 Before the demo, run the examiner agent with `RUBRIC.md` and paste its report here. Practice scores
 do not determine grades.
 
-- Date and commit reviewed: 2026-12-02, commit 29ddc36
+Two runs. Run A used Copilot's built-in Agent mode by mistake. Run B used the custom examiner
+agent and is the one to read first. The full chat export for run B is in the repository (see the
+file named `examiner_chat_2026-12-02.json`).
+
+- Date and commit reviewed: run B on 2026-12-02, on the latest commit at that time ("Document NOAA data terms of use"). Run A on 2026-12-01, commit 29ddc36.
 - Team members (3-5), GitHub usernames, and own-commit links: Xhuliano Marku (XhulianoMarku), Peter Weaver (Pweaver25), Brooks Ellerman (bellerma), Jack McClain (JackMcClain07). Links are in the student table below.
-- Evidence inspected: RUBRIC.md, pricing.py, app.py, tests/test_pricing.py, README.md, AI_LOG.md, the NOAA NOWData snapshot in data/, git history and the four own-account commits, the CI workflow (.github/workflows/tests.yml), pytest (34 passed), and a local Streamlit start (HTTP 200).
-- Evidence it could not see: the public Streamlit page (the examiner's web fetch hit a redirect loop, so it could not render it; I checked it myself in a private window and it loads with no login). It also saw no presentation, recording, screenshots, or live answers to questions.
+- Evidence inspected (run B): RUBRIC.md, README.md, pricing.py, app.py, tests/test_pricing.py, AI_LOG.md, the NOAA/NWS winter data snapshot, the CI workflow, and the practice answers in the chat.
+- Evidence it could not see (run B): a current app deployment, screenshots or a recording, a presentation or demo, current pytest output, and GitHub commit authorship. It could not run commands in that session. Our own checks: pytest 34 passed, the public app loads without login in a private window, and run A checked the four commits with git.
+- Important about the practice answers: the five answers were drafted by Claude and pasted by Xhuliano (see the section 1 row). They do not show that Peter, Brooks or Jack can explain their parts. Each of them still needs to practice their own question aloud.
 
 | Criterion | Level | Maximum | Awarded | Evidence and next step |
 |---|---|---|---|---|
-| 1. Finance | 4 | 25 | 25.0 | Method is bounded, clearly labeled and consistent. README separates observations, assumptions and limitations; pricing and P&L formulas match the stated conventions. Next: be able to explain every formula at the demo |
-| 2. Verification | 4 | 25 | 25.0 | Hand sums of the data, a standard-library regression, numerical integration, CME payout arithmetic, P&L identities, boundary and invalid-input tests. Next: optional Streamlit page smoke test |
-| 3. Working app | 4 | 10 | 10.0 | Local app returned HTTP 200; README has setup and run steps, dependencies and sample data. The public link could not be rendered by the examiner (see above). Next: save backup screenshots or a recording of the app |
-| 4. Data and privacy | 3 | 10 | 8.5 | Sources, retrieval date, units, transformations, observed data and hypothetical assumptions are documented. Public-use terms are marked "Not verified", a minor gap. Next: check the NOAA terms of use and update the README |
-| 5. Agent supervision | 3 | 10 | 8.5 | AI use and two critic reviews are logged with findings and responses. The examiner section was blank before this report. Next: run the critic once more on the final commit and log it |
-| 6. Group presentation and demo (practice) | Not assessed | 15 | Not assessed | No recording or direct observation of the presentation, demo, or answers to questions. Next: rehearse with all four members, each presenting |
+| 1. Finance | 4 | 25 | 25.0 | Question, method, units and limits are documented and consistent. Next: explain the premium omission and the separate mean assumption at the demo |
+| 2. Verification | 3 | 25 | 21.25 | Hand sums, numerical integration, regression, identities, boundary and invalid-input tests. The examiner did not rerun pytest. Next: keep the pytest output (34 passed) and be able to say what the tests cannot prove |
+| 3. Working app | 3 | 10 | 8.5 | Setup instructions, dependencies and data are in the repo. The examiner could not see the deployment. Next: save backup screenshots or a recording of the live app |
+| 4. Data and privacy | 3 | 10 | 8.5 | Sources, dates, units and assumptions documented. The examiner saw the terms-of-use statements disagree (the README had not been updated yet). Fixed on 2026-12-02 in the README and this log. Next: keep the NWS disclaimer link as evidence |
+| 5. Agent supervision | 3 | 10 | 8.5 | AI use, two critic reviews and two examiner runs are logged. Next: run the critic once more on the final commit and log it |
+| 6. Group presentation and demo (practice) | Not assessed | 15 | Not assessed | No demo seen. Next: rehearse with all four members, each presenting and answering their own question |
 
-Assessed team subtotal: 77.0 of 80.0 available team points. Criterion 6 (15 points) is not assessed,
-so no complete total is reported.
+Assessed team subtotal (run B): 71.75 of 80.0 available team points. Criterion 6 (15 points) is not
+assessed, so no complete total is reported. Run A (built-in Agent mode, with command access)
+scored 77.0 of 80.0 on the same five criteria; the difference is because run B could not run tests or
+git, not because anything in the repository got worse.
 
 | Student | GitHub username | Own-account commit link | Criterion 7 (5 or 0) |
 |---|---|---|---|
@@ -69,6 +79,9 @@ so no complete total is reported.
 | Peter Weaver | Pweaver25 | https://github.com/XhulianoMarku/weather-hedge-explorer/commit/895d66a | 5 |
 | Brooks Ellerman | bellerma | https://github.com/XhulianoMarku/weather-hedge-explorer/commit/6341793 | 5 |
 | Jack McClain | JackMcClain07 | https://github.com/XhulianoMarku/weather-hedge-explorer/commit/5708fc1 | 5 |
+
+Criterion 7: run B marked all four "not assessed" because it could not check authorship. Run A
+checked the four commits with git and found each one under the student's own name and username.
 
 Use the level conversion in `RUBRIC.md`. Mark evidence the examiner could not see "not assessed",
 and report a complete total only when every criterion is assessed.
